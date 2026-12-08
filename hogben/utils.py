@@ -256,7 +256,7 @@ class Fisher():
             numpy.ndarray: The scaled Fisher information matrix.
         """
         lb, ub = self._get_bounds()
-        H = np.diag(1 / (ub - lb))  # Get unit scaling Jacobian.
+        H = np.diag(ub - lb)  # Get unit scaling Jacobian.
         return np.dot(np.dot(H.T, g), H)  # Perform unit scaling.
 
     def _scale_importance(self, g: np.ndarray) -> np.ndarray:
