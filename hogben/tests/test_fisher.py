@@ -96,10 +96,10 @@ def test_fisher_workflow(model):
     g = Fisher(QS, model.xi, COUNTS,
                [model]).fisher_information
     expected_fisher = [
-        [5.17704306e-06, 2.24179068e-06, -5.02221954e-07, -7.91886209e-07],
-        [2.24179068e-06, 1.00559528e-06, -2.09433754e-07, -3.18583142e-07],
-        [-5.02221954e-07, -2.09433754e-07, 5.75647233e-08, 1.03142100e-07],
-        [-7.91886209e-07, -3.18583142e-07, 1.03142100e-07, 1.99470835e-07],
+        [8.28326890e-05, 3.58686509e-05, -8.03555127e-04, -1.26701793e-03],
+        [3.58686509e-05, 1.60895245e-05, -3.35094006e-04, -5.09733027e-04],
+        [-8.03555127e-04, -3.35094006e-04, 9.21035572e-03, 1.65027361e-02],
+        [-1.26701793e-03, -5.09733027e-04, 1.65027361e-02, 3.19153336e-02],
     ]
     np.testing.assert_allclose(g, expected_fisher, rtol=1e-08)
 
@@ -113,7 +113,7 @@ def test_fisher_multiple_backgrounds(refnx_two_solvents):
     sample._vary_structure()
     angle_times = [(0.7, 100, 100000), (2.0, 100, 100000)]
     fisher = Fisher.from_sample(sample, angle_times)
-    eigenval_ref = 47.372898878102234
+    eigenval_ref = 33085773.388968036
     np.testing.assert_allclose(eigenval_ref,
                                fisher.min_eigenval, rtol=1e-08)
 
@@ -154,22 +154,22 @@ def test_fisher_analytical_values(mock_reflectivity, mock_model):
     After this, the elements are scaled to the bounds of each unit. Using:
     g_scaled = H.T * g *H
     Where H is a diagonal matrix where the diagonal elements for each
-    parameter are given by H_ij = 1/(upper_bound - lower_bound), resulting in:
-    H = [0.1, 0. , 0. ],
-       [0. , 0.1, 0. ],
+    parameter are given by H_ij = upper_bound - lower_bound, resulting in:
+    H = [10., 0. , 0. ],
+       [0. , 10., 0. ],
        [0. , 0. , 1. ]
 
     Which should finally result in the FIM matrix equal to:
-    g = [1.28125, 0.5125, 25.625],
-        [0.5125, 0.205, 10.25],
-        [25.625, 10.25, 512.5]
+    g = [12812.5, 5125., 2562.5],
+        [5125., 2050., 1025.],
+        [2562.5, 1025., 512.5]
     """
     xi = mock_model.xi[:3]
     mock_reflectivity.side_effect = generate_reflectivity_data()
     g_correct = [
-        [1.28125, 0.5125, 25.625],
-        [0.5125, 0.205, 10.25],
-        [25.625, 10.25, 512.5],
+        [12812.5, 5125., 2562.5],
+        [5125., 2050., 1025.],
+        [2562.5, 1025., 512.5],
     ]
 
     g_reference = Fisher(QS, xi, COUNTS, [mock_model]).fisher_information
@@ -192,18 +192,18 @@ def test_fisher_importance_scaling(mock_reflectivity, mock_model):
                  [0, 0, 3]
     Applying symmetric scaling ensures that both rows and columns are weighted
     appropriately, resulting in:
-    g = [1.28125, 0.724077, 44.403784],
-        [0.724077, 0.41, 25.099248],
-        [44.403784, 25.099248, 1537.5]
+    g = [12812.5, 7247.844507, 4438.380194],
+        [7247.844507, 4100., 2510.726986],
+        [4438.380194, 2510.726986, 1537.5]
     """
     xi = mock_model.xi[:3]
     for index, param in enumerate(xi):
         param.importance = index + 1
     mock_reflectivity.side_effect = generate_reflectivity_data()
     g_original = np.array([
-        [1.28125, 0.5125, 25.625],
-        [0.5125, 0.205, 10.25],
-        [25.625, 10.25, 512.5],
+        [12812.5, 5125., 2562.5],
+        [5125., 2050., 1025.],
+        [2562.5, 1025., 512.5],
     ])
     importance = np.sqrt(np.diag([1, 2, 3]))
     g_correct = importance @ g_original @ importance
